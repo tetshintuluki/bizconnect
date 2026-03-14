@@ -1,0 +1,117 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Fields: uid, name, email, phone, gender, location, profession, education, experience, skills, cvUrl, profilePhoto, isAvailable, accountType, role, accountStatus, createdAt
+    //
+    // Collection: businesses
+    // Fields: uid, companyName, logo, industry, location, contact, website, description, employees, services, products, createdAt
+    //
+    // Collection: jobs
+    // Fields: id, companyId, companyName, companyLogo, title, description, requirements, salary, location, type, createdAt
+    //
+    // Collection: ads
+    // Fields: id, businessId, businessName, title, description, imageUrl, adType, isSponsored, createdAt
+    //
+    // Collection: chats
+    // Fields: id, participants, lastMessage, updatedAt
+    //
+    // Collection: chats/{chatId}/messages
+    // Fields: id, chatId, senderId, text, createdAt
+    //
+    // Collection: notifications
+    // Fields: id, userId, title, message, type, read, createdAt
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "kinofelsen@gmail.com" && request.auth.token.email_verified == true) ||
+         (request.auth.token.email == "miaosupile@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'name', 'email', 'accountType', 'accountStatus']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.email is string && data.email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$") &&
+             data.accountType in ['individual', 'business'] &&
+             data.accountStatus in ['active', 'suspended', 'verified'];
+    }
+
+    // Rules
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isOwner(userId) && isValidUser(request.resource.data) && request.resource.data.accountStatus == 'active';
+      allow update: if isAdmin() || (isOwner(userId) && request.resource.data.role == resource.data.role && request.resource.data.accountStatus == resource.data.accountStatus);
+      allow delete: if isAdmin();
+    }
+
+    match /businesses/{businessId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isOwner(businessId);
+      allow update: if isAdmin() || isOwner(businessId);
+      allow delete: if isAdmin();
+    }
+
+    match /jobs/{jobId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isAdmin() || isOwner(resource.data.companyId);
+      allow delete: if isAdmin() || isOwner(resource.data.companyId);
+    }
+
+    match /ads/{adId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isAdmin() || isOwner(resource.data.businessId);
+      allow delete: if isAdmin() || isOwner(resource.data.businessId);
+    }
+
+    match /chats/{chatId} {
+      allow read: if isAuthenticated() && request.auth.uid in resource.data.participants;
+      allow create: if isAuthenticated() && request.auth.uid in request.resource.data.participants;
+      allow update: if isAuthenticated() && request.auth.uid in resource.data.participants;
+      allow delete: if isAdmin();
+    }
+
+    match /chats/{chatId}/messages/{messageId} {
+      allow read: if isAuthenticated() && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+      allow create: if isAuthenticated() && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() && isOwner(resource.data.userId);
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && isOwner(resource.data.userId);
+      allow delete: if isAuthenticated() && isOwner(resource.data.userId);
+    }
+
+    match /job_alerts/{alertId} {
+      allow read: if isAuthenticated() && isOwner(resource.data.userId);
+      allow create: if isAuthenticated() && isOwner(request.resource.data.userId);
+      allow update: if isAuthenticated() && isOwner(resource.data.userId);
+      allow delete: if isAuthenticated() && isOwner(resource.data.userId);
+    }
+
+    match /job_applications/{applicationId} {
+      allow read: if isAuthenticated() && (isOwner(resource.data.applicantId) || isOwner(resource.data.companyId));
+      allow create: if isAuthenticated() && isOwner(request.resource.data.applicantId);
+      allow update: if isAuthenticated() && (isOwner(resource.data.applicantId) || isOwner(resource.data.companyId));
+      allow delete: if isAuthenticated() && isOwner(resource.data.applicantId);
+    }
+  }
+}

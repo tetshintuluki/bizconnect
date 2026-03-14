@@ -1,0 +1,168 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Individual professional profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "gender": { "type": "string" },
+        "location": { "type": "string" },
+        "profession": { "type": "string" },
+        "education": { "type": "string" },
+        "experience": { "type": "string" },
+        "skills": { "type": "array", "items": { "type": "string" } },
+        "cvUrl": { "type": "string" },
+        "profilePhoto": { "type": "string" },
+        "isAvailable": { "type": "boolean" },
+        "accountType": { "type": "string", "enum": ["individual", "business"] },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended", "verified"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "accountType", "accountStatus"]
+    },
+    "Business": {
+      "title": "Business",
+      "description": "Company profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "companyName": { "type": "string" },
+        "logo": { "type": "string" },
+        "industry": { "type": "string" },
+        "location": { "type": "string" },
+        "contact": { "type": "string" },
+        "website": { "type": "string" },
+        "description": { "type": "string" },
+        "employees": { "type": "number" },
+        "services": { "type": "array", "items": { "type": "string" } },
+        "products": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "companyName", "industry"]
+    },
+    "Job": {
+      "title": "Job",
+      "description": "Job vacancy listing",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "companyId": { "type": "string" },
+        "companyName": { "type": "string" },
+        "companyLogo": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "requirements": { "type": "string" },
+        "salary": { "type": "string" },
+        "location": { "type": "string" },
+        "type": { "type": "string", "enum": ["full-time", "part-time", "contract", "internship"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["companyId", "title", "description"]
+    },
+    "Ad": {
+      "title": "Ad",
+      "description": "Business advertisement",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "businessId": { "type": "string" },
+        "businessName": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "adType": { "type": "string", "enum": ["product", "service", "recruitment", "event"] },
+        "isSponsored": { "type": "boolean" },
+        "likes": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "title", "description"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Chat message",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "chatId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "senderId", "text"]
+    },
+    "Chat": {
+      "title": "Chat",
+      "description": "Chat session",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "participants": { "type": "array", "items": { "type": "string" } },
+        "lastMessage": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participants"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message"]
+    },
+    "JobAlert": {
+      "title": "JobAlert",
+      "description": "User job alert subscription",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "keywords": { "type": "string" },
+        "location": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "keywords"]
+    },
+    "JobApplication": {
+      "title": "JobApplication",
+      "description": "Application for a job listing",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "jobId": { "type": "string" },
+        "jobTitle": { "type": "string" },
+        "companyId": { "type": "string" },
+        "applicantId": { "type": "string" },
+        "applicantName": { "type": "string" },
+        "applicantEmail": { "type": "string" },
+        "applicantPhoto": { "type": "string" },
+        "status": { "type": "string", "enum": ["Applied", "Reviewed", "Interviewing", "Hired", "Rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jobId", "companyId", "applicantId", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "User", "description": "User profiles" },
+    "/businesses/{businessId}": { "schema": "Business", "description": "Business profiles" },
+    "/jobs/{jobId}": { "schema": "Job", "description": "Job listings" },
+    "/ads/{adId}": { "schema": "Ad", "description": "Advertisements" },
+    "/chats/{chatId}": { "schema": "Chat", "description": "Chat sessions" },
+    "/chats/{chatId}/messages/{messageId}": { "schema": "Message", "description": "Messages in a chat" },
+    "/notifications/{notificationId}": { "schema": "Notification", "description": "User notifications" },
+    "/job_alerts/{alertId}": { "schema": "JobAlert", "description": "User job alert subscriptions" },
+    "/job_applications/{applicationId}": { "schema": "JobApplication", "description": "Job applications" }
+  }
+}
